@@ -1,0 +1,111 @@
+from kivy.app import App
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.gridlayout import GridLayout
+from kivy.uix.button import Button
+from kivy.uix.label import Label
+from kivy.core.window import Window
+from kivy.metrics import dp
+
+Window.clearcolor = (0.02, 0.02, 0.12, 1)
+
+class Calculator(App):
+
+    def build(self):
+        self.expression = ""
+
+        root = BoxLayout(
+            orientation="vertical",
+            padding=dp(15),
+            spacing=dp(12)
+        )
+
+        self.display = Label(
+            text="0",
+            font_size=48,
+            color=(1, 1, 1, 1),
+            halign="right",
+            valign="middle",
+            size_hint_y=0.25
+        )
+
+        self.display.bind(
+            size=lambda obj, size:
+            setattr(obj, "text_size", size)
+        )
+
+        root.add_widget(self.display)
+
+        buttons = GridLayout(
+            cols=4,
+            spacing=dp(10)
+        )
+
+        keys = [
+            "AC", "⌫", "%", "÷",
+            "7", "8", "9", "×",
+            "4", "5", "6", "-",
+            "1", "2", "3", "+",
+            "0", ".", "=", ""
+        ]
+
+        for key in keys:
+            if key == "":
+                buttons.add_widget(Label())
+                continue
+
+            color = (0.12, 0.12, 0.22, 1)
+
+            if key == "AC":
+                color = (0.75, 0.05, 0.10, 1)
+            elif key in ["÷", "×", "-", "+", "="]:
+                color = (1, 0.35, 0.03, 1)
+
+            btn = Button(
+                text=key,
+                font_size=25,
+                background_normal="",
+                background_color=color,
+                color=(1, 1, 1, 1)
+            )
+
+            btn.bind(
+                on_press=lambda instance, k=key:
+                self.calculate(k)
+            )
+
+            buttons.add_widget(btn)
+
+        root.add_widget(buttons)
+
+        return root
+
+    def calculate(self, key):
+
+        if key == "AC":
+            self.expression = ""
+
+        elif key == "⌫":
+            self.expression = self.expression[:-1]
+
+        elif key == "=":
+            try:
+                result = eval(
+                    self.expression.replace("×", "*")
+                    .replace("÷", "/"),
+                    {"__builtins__": None},
+                    {}
+                )
+                self.expression = str(result)
+            except:
+                self.expression = "Erreur"
+
+        else:
+            if self.expression == "Erreur":
+                self.expression = ""
+
+            self.expression += key
+
+        self.display.text = self.expression or "0"
+
+
+Calculator().run()
